@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>妳的靈魂顏色 — 人性圖書室</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap');
+
+  :root {
+    --black: #080808;
+    --off-white: #e8e0d4;
+    --dim: #9a9080;
+    --pink: #d4768a;
+    --mint: #7ab8a0;
+    --blue: #7aa8c8;
+    --purple: #a888c0;
+    --gold: #c8a860;
+    --red: #8a2030;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--off-white);
+    font-family: 'Noto Serif TC', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  .screen {
+    display: none;
+    min-height: 100vh;
+    padding: 60px 24px;
+    max-width: 640px;
+    margin: 0 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .screen.active { display: flex; }
+
+  /* INTRO */
+  .library-header {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 60px;
+    opacity: 0.8;
+  }
+
+  .lantern {
+    font-size: 48px;
+    margin-bottom: 32px;
+    animation: flicker 3s ease-in-out infinite;
+  }
+
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+    75% { opacity: 0.9; }
+  }
+
+  .intro-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 300;
+    line-height: 2;
+    text-align: center;
+    color: var(--off-white);
+    margin-bottom: 40px;
+  }
+
+  .intro-text em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .divider {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    margin: 32px auto;
+  }
+
+  .baiye-note {
+    font-size: 13px;
+    color: var(--dim);
+    text-align: center;
+    line-height: 2;
+    margin-bottom: 48px;
+    font-style: italic;
+  }
+
+  .btn {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 14px 48px;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: -1;
+  }
+
+  .btn:hover {
+    color: var(--black);
+  }
+
+  .btn:hover::before {
+    transform: translateX(0);
+  }
+
+  /* QUIZ */
+  .progress-bar {
+    width: 100%;
+    height: 1px;
+    background: rgba(200,168,96,0.2);
+    margin-bottom: 60px;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--gold);
+    transition: width 0.5s ease;
+  }
+
+  .question-num {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .question-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    line-height: 1.8;
+    text-align: center;
+    margin-bottom: 48px;
+    color: var(--off-white);
+  }
+
+  .options {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .option {
+    background: transparent;
+    border: 1px solid rgba(200,168,96,0.25);
+    color: var(--off-white);
+    padding: 18px 24px;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 14px;
+    line-height: 1.8;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.3s ease;
+    width: 100%;
+  }
+
+  .option:hover {
+    border-color: var(--gold);
+    background: rgba(200,168,96,0.05);
+    padding-left: 32px;
+  }
+
+  .option.selected {
+    border-color: var(--gold);
+    background: rgba(200,168,96,0.1);
+  }
+
+  /* RESULT */
+  .result-color-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    font-weight: 300;
+    font-style: italic;
+    margin: 24px 0 8px;
+    text-align: center;
+  }
+
+  .result-type {
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    margin-bottom: 48px;
+    text-align: center;
+    opacity: 0.7;
+  }
+
+  .result-card {
+    border: 1px solid currentColor;
+    padding: 40px 32px;
+    margin-bottom: 40px;
+    width: 100%;
+    opacity: 0.9;
+  }
+
+  .result-letter {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 2.2;
+    color: var(--off-white);
+  }
+
+  .result-letter p { margin-bottom: 16px; }
+  .result-letter p:last-child { margin-bottom: 0; }
+
+  .baiye-sign {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    margin-top: 32px;
+    text-align: right;
+  }
+
+  .cta-section {
+    width: 100%;
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .cta-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--dim);
+    margin-bottom: 24px;
+    line-height: 1.8;
+  }
+
+  .btn-cta {
+    display: inline-block;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 14px 40px;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    margin-bottom: 16px;
+  }
+
+  .btn-cta:hover {
+    background: var(--gold);
+    color: var(--black);
+  }
+
+  .retry-btn {
+    display: block;
+    background: transparent;
+    border: none;
+    color: var(--dim);
+    font-family: 'Noto Serif TC', serif;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    margin-top: 16px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .footer-brand {
+    margin-top: 60px;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    opacity: 0.5;
+    text-align: center;
+  }
+
+  /* Fade animation */
+  .fade-in {
+    animation: fadeIn 0.8s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- INTRO SCREEN -->
+<div class="screen active" id="screen-intro">
+  <div class="library-header">人性圖書室 · 禁架區</div>
+  <div class="lantern">🕯</div>
+  <div class="intro-text">
+    妳不是第一個敲這扇門的人。<br>
+    也不會是最後一個。<br><br>
+    進來吧。<br>
+    <em>黑夜不會過去，但雨會停。</em>
+  </div>
+  <div class="divider"></div>
+  <div class="baiye-note">
+    白夜點起了提燈。<br>
+    白色的光，下一秒透出粉色、藍色、紫色……<br><br>
+    「去大典籍裡選一個答案。」<br>
+    「不喜歡，可以重選。」
+  </div>
+  <button class="btn" onclick="startQuiz()">打開大典籍</button>
+  <div class="footer-brand">white.night.forest</div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div class="screen" id="screen-quiz">
+  <div style="width:100%">
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="question-num" id="question-num">典籍一 · 共五問</div>
+  <div class="question-text fade-in" id="question-text"></div>
+  <div class="options fade-in" id="options-container"></div>
+  <div class="footer-brand" style="margin-top:48px">white.night.forest</div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div class="screen" id="screen-result">
+  <div class="library-header">妳的靈魂顏色</div>
+  <div class="lantern" id="result-lantern">🕯</div>
+  <div class="result-color-name fade-in" id="result-color-name"></div>
+  <div class="result-type fade-in" id="result-type"></div>
+  <div class="result-card fade-in" id="result-card">
+    <div class="result-letter" id="result-letter"></div>
+    <div class="baiye-sign">— 白夜</div>
+  </div>
+  <div class="cta-section fade-in">
+    <div class="cta-text">「禁架區裡，有一本書是為妳的顏色而寫的。」</div>
+    <a class="btn-cta" href="https://whitenightforest.gumroad.com/l/herevidence_whitenightforest" target="_blank">
+      進入禁架區
+    </a>
+    <button class="retry-btn" onclick="restartQuiz()">重新選擇提燈</button>
+  </div>
+  <div class="footer-brand">white.night.forest</div>
+</div>
+
+<script>
+const COLORS = {
+  pink: { name: '粉紅', type: '等待者', color: '#d4768a', lantern: '🌸',
+    letter: `<p>妳不是不聰明。妳只是太相信愛可以感化人。</p><p>妳等過，付出過，給過他一次又一次的機會。不是因為妳軟弱——是因為妳的心太大，裝得下他所有的不好。</p><p>但裝得下，不代表應該裝。</p><p>他值不值得妳等，不是用時間算的。是用他有沒有在移動來算的。</p>`
+  },
+  mint: { name: '薄荷綠', type: '消音者', color: '#7ab8a0', lantern: '🌿',
+    letter: `<p>妳說話的時候，總是把聲音調小一點。怕他不高興，怕他覺得妳在怪他，怕佔了太多空間。</p><p>妳以為這是體貼。但這是妳在替他管理他的情緒，同時忽略了自己的。</p><p>妳說話的聲音，不需要為任何人調小。不舒服就是不舒服。妳不需要包裝它。</p>`
+  },
+  blue: { name: '嬰兒藍', type: '清醒者', color: '#7aa8c8', lantern: '🩵',
+    letter: `<p>妳是最清醒的一個，也是最痛苦的一個。</p><p>妳知道答案。妳知道他是什麼人，妳知道這段關係去哪裡，妳知道妳應該怎麼做。</p><p>但知道，和做到，之間有一段距離。那段距離叫做——妳還放不下。</p><p>清醒不代表妳必須立刻行動。但清醒也不應該只用來折磨自己。</p>`
+  },
+  purple: { name: '粉紫', type: '餘震者', color: '#a888c0', lantern: '🪻',
+    letter: `<p>妳已經走了。這件事，妳值得被看見。</p><p>但走了不代表好了。有些日子妳完全沒事，有些瞬間妳突然就塌了——一首歌，一個地方，一個他說過的字。</p><p>這不是妳不夠堅強。這叫做餘震。大地震之後，餘震會持續很久。</p><p>妳不需要假裝已經好了。妳只需要知道，塌下來，不代表前功盡棄。</p>`
+  }
+};
+
+const QUESTIONS = [
+  {
+    text: '他說對不起的時候，妳的第一個反應是什麼。',
+    options: [
+      { text: '心軟了。他說了，我就信了。', color: 'pink' },
+      { text: '我知道他說了，但我在等看他會不會再做一次。', color: 'blue' },
+      { text: '我已經聽過太多次了，但我還是留下來了。', color: 'mint' },
+      { text: '我沒有讓他說完。我不想聽了。', color: 'purple' }
+    ]
+  },
+  {
+    text: '妳不舒服的時候，妳會怎麼做。',
+    options: [
+      { text: '忍著，等他心情好一點再說。', color: 'pink' },
+      { text: '說了，但說得很輕，怕他覺得我在怪他。', color: 'mint' },
+      { text: '說了也沒用，我知道結果。但我還是說了。', color: 'blue' },
+      { text: '我已經不說了。說的時候已經過去了。', color: 'purple' }
+    ]
+  },
+  {
+    text: '如果要形容妳們的關係，妳會選哪一句。',
+    options: [
+      { text: '我相信只要我夠好，他會改變的。', color: 'pink' },
+      { text: '我不敢佔太多空間，怕他嫌我煩。', color: 'mint' },
+      { text: '我腦子知道要走，但腳走不動。', color: 'blue' },
+      { text: '我走了。但某些瞬間還是會塌下來。', color: 'purple' }
+    ]
+  },
+  {
+    text: '妳存過他的訊息嗎。',
+    options: [
+      { text: '存過。是因為太甜，怕自己忘記。', color: 'pink' },
+      { text: '沒有刻意存，但也沒有刪。', color: 'mint' },
+      { text: '存過。不是因為甜，是因為我需要提醒自己沒有瘋。', color: 'blue' },
+      { text: '刪了。但刪之前看了很久。', color: 'purple' }
+    ]
+  },
+  {
+    text: '現在的妳，最接近哪一種狀態。',
+    options: [
+      { text: '還在等。等他變回我愛的那個人。', color: 'pink' },
+      { text: '還在忍。我不知道我還能忍多久。', color: 'mint' },
+      { text: '還在撐。我知道答案，但我還沒準備好。', color: 'blue' },
+      { text: '已經走了。但「走了」不代表「好了」。', color: 'purple' }
+    ]
+  }
+];
+
+let currentQ = 0;
+let scores = { pink: 0, mint: 0, blue: 0, purple: 0 };
+const ordinals = ['一', '二', '三', '四', '五'];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  currentQ = 0;
+  scores = { pink: 0, mint: 0, blue: 0, purple: 0 };
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('question-num').textContent = `典籍${ordinals[currentQ]} · 共五問`;
+  document.getElementById('progress-fill').style.width = `${(currentQ / 5) * 100}%`;
+
+  const qEl = document.getElementById('question-text');
+  qEl.textContent = q.text;
+  qEl.classList.remove('fade-in');
+  void qEl.offsetWidth;
+  qEl.classList.add('fade-in');
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  container.classList.remove('fade-in');
+  void container.offsetWidth;
+  container.classList.add('fade-in');
+
+  const shuffled = shuffle(q.options);
+  shuffled.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt.text;
+    btn.onclick = () => selectOption(btn, opt.color, container);
+    container.appendChild(btn);
+  });
+}
+
+function selectOption(btn, color, container) {
+  container.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  scores[color]++;
+
+  setTimeout(() => {
+    currentQ++;
+    if (currentQ < QUESTIONS.length) {
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }, 400);
+}
+
+function showResult() {
+  const winner = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+  const data = COLORS[winner];
+
+  document.getElementById('result-lantern').textContent = data.lantern;
+  const colorName = document.getElementById('result-color-name');
+  colorName.textContent = data.name;
+  colorName.style.color = data.color;
+
+  const resultCard = document.getElementById('result-card');
+  resultCard.style.borderColor = data.color;
+  resultCard.style.color = data.color;
+
+  document.getElementById('result-type').textContent = data.type;
+  document.getElementById('result-type').style.color = data.color;
+  document.getElementById('result-letter').innerHTML = data.letter;
+
+  document.getElementById('progress-fill').style.width = '100%';
+  showScreen('screen-result');
+}
+
+function restartQuiz() {
+  currentQ = 0;
+  scores = { pink: 0, mint: 0, blue: 0, purple: 0 };
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const el = document.getElementById(id);
+  el.style.display = 'flex';
+  el.classList.add('active');
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
